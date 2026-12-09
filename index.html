@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#FBBF24">
+    <title>Teman Belajar Mikha 🌟 - AI Study Buddy & Parent Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #FFF9EB;
+            background-image: radial-gradient(#FDE68A 1.5px, transparent 1.5px), radial-gradient(#BAE6FD 1.5px, #FFF9EB 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .card-bounce {
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+        }
+        .card-bounce:hover {
+            transform: translateY(-2px);
+        }
+        .card-bounce:active {
+            transform: scale(0.97);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float {
+            animation: float 3.2s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+            50% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+        }
+        .pulse-glow {
+            animation: pulseGlow 2.2s infinite;
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 10px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col select-none sm:select-auto">
+
+    <!-- ===================================================================== -->
+    <!-- TOP HEADER BAR (SHARED ACROSS MIKHA MODE & PARENT MODE)               -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-r from-amber-400 via-orange-300 to-yellow-400 shadow-md border-b-4 border-amber-500/30 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Left: Greeting & Avatar -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-inner flex items-center justify-center text-2xl sm:text-4xl border-2 border-amber-200 animate-float">
+                    🦁
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">Halo, Mikha! 👋</h1>
+                        <span id="cloud-status-badge" class="inline-flex items-center gap-1 bg-white/90 text-emerald-700 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span id="cloud-status-text">Sync Aktif</span>
+                        </span>
+                    </div>
+                    <p id="greeting-subtitle" class="text-xs sm:text-sm font-bold text-amber-950/80">
+                        Sesi Belajar Sore Mikha • Tablet Huawei Mode 📱
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Controls: New Tasks Bell, Study Timer, Stars, & Parent Mode Button -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Notification Bell Button -->
+                <button onclick="scrollToNewTasks()" id="header-notif-btn"
+                    class="relative bg-white hover:bg-rose-50 text-rose-600 p-2.5 rounded-2xl shadow-sm border-2 border-rose-200 card-bounce flex items-center gap-1.5"
+                    title="Lihat Tugas Baru dari Mama">
+                    <span class="text-xl">🔔</span>
+                    <span id="notif-badge-count" class="hidden bg-rose-600 text-white text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <!-- Study Timer -->
+                <div class="hidden md:flex bg-white/90 backdrop-blur px-3 py-1.5 rounded-2xl shadow-sm border-2 border-amber-200 items-center gap-2">
+                    <span class="text-lg">⏰</span>
+                    <div class="leading-tight">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Waktu Belajar</div>
+                        <div id="study-timer" class="text-sm sm:text-base font-display font-bold text-slate-800">00:00</div>
+                    </div>
+                </div>
+
+                <!-- Stars Counter -->
+                <div class="bg-white px-3 py-1.5 rounded-2xl shadow-sm border-2 border-yellow-300 flex items-center gap-1.5">
+                    <span class="text-xl sm:text-2xl">⭐</span>
+                    <div class="leading-tight">
+                        <div class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-amber-600">Bintang</div>
+                        <div class="text-sm sm:text-lg font-display font-bold text-amber-600">
+                            <span id="star-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parent Mode Toggle Button -->
+                <button onclick="toggleParentModeRequest()" id="btn-parent-mode"
+                    class="card-bounce bg-slate-900 hover:bg-slate-800 text-white font-display font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl shadow-md border-2 border-slate-700 flex items-center gap-1.5">
+                    <span>🔒</span>
+                    <span id="btn-parent-mode-label">Mode Orang Tua</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: MIKHA CHILD MODE (DEFAULT TABLET INTERFACE)                   -->
+    <!-- ===================================================================== -->
+    <div id="mikha-mode-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 flex flex-col gap-5">
+
+        <!-- LIVE NOTIFICATION BANNER: TUGAS BARU DARI MAMA -->
+        <div id="new-task-banner" class="hidden bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-white pulse-glow">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center text-3xl shrink-0">
+                        🎁
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-white text-rose-600 text-xs font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wide">
+                                Tugas Baru dari Mama!
+                            </span>
+                            <span id="banner-task-time" class="text-xs font-bold text-white/90">Baru saja</span>
+                        </div>
+                        <h2 id="banner-task-title" class="text-lg sm:text-xl font-display font-bold mt-0.5">
+                            Latihan Sore Mikha
+                        </h2>
+                        <p id="banner-task-note" class="text-xs sm:text-sm text-white/95 font-semibold">
+                            Ayo kerjakan pelan-pelan ya sayang!
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                    <button onclick="playGentleBell()" class="bg-white/20 hover:bg-white/30 text-white font-bold text-xs px-3 py-2.5 rounded-2xl transition">
+                        🔔 Bunyikan
+                    </button>
+                    <button onclick="startLatestAssignedTask()"
+                        class="card-bounce bg-white text-rose-600 hover:bg-amber-50 font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl shadow-md">
+                        Mulai Kerjakan 🚀
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TASK PACK SELECTOR BAR (TUGAS DARI MAMA & LATIHAN HARIAN) -->
+        <section class="bg-white p-3.5 sm:p-4 rounded-3xl shadow-sm border-2 border-amber-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">📋</span>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-slate-800">Daftar Tugas & Latihan Mikha</h2>
+                </div>
+                <span class="text-xs font-bold text-slate-500">Pilih kartu tugas di bawah untuk mulai belajar 👇</span>
+            </div>
+            <div id="task-pack-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <!-- Populated dynamically from Firestore / default packs -->
+            </div>
+        </section>
+
+        <!-- MAIN WORKSPACE: LEFT QUIZ ARENA (7 COLS) + RIGHT KAKAK AI BUDDY (5 COLS) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- LEFT: INTERACTIVE QUIZ CARD -->
+            <section class="lg:col-span-7 flex flex-col gap-4">
+                <div id="quiz-container" class="bg-white rounded-3xl shadow-md border-4 border-sky-200 p-5 sm:p-7 relative overflow-hidden">
+                    <!-- Quiz Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-slate-100">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="quiz-subject-badge" class="bg-sky-500 text-white font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full">
+                                🇬🇧 English
+                            </span>
+                            <span id="quiz-topic-badge" class="bg-sky-100 text-sky-800 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full">
+                                Topic: Prepositions
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <!-- Read Aloud Button (Web Speech API for Huawei Tablet) -->
+                            <button onclick="speakCurrentQuestion()"
+                                class="card-bounce bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-full border border-amber-300 flex items-center gap-1"
+                                title="Dengarkan soal dibacakan">
+                                <span>🔊</span> Bacakan
+                            </button>
+                            <div class="text-sm font-extrabold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+                                Soal <span id="question-number" class="text-sky-600">1</span>/<span id="question-total">4</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Illustration Stage -->
+                    <div id="question-visual" class="bg-gradient-to-b from-sky-50 to-indigo-50/60 rounded-2xl p-4 mb-5 flex flex-col items-center justify-center border-2 border-sky-100 min-h-[115px]">
+                        <div id="question-emoji" class="text-5xl sm:text-6xl mb-1.5 tracking-widest">🐱 📦</div>
+                        <div id="question-visual-caption" class="text-xs sm:text-sm font-bold text-slate-600 text-center"></div>
+                    </div>
+
+                    <!-- Question Prompt -->
+                    <h2 id="question-text" class="text-xl sm:text-2xl font-display font-semibold text-slate-800 leading-snug mb-6">
+                        Memuat soal latihan Mikha...
+                    </h2>
+
+                    <!-- Answer Area -->
+                    <div id="answer-area" class="mb-6"></div>
+
+                    <!-- Instant Feedback Box -->
+                    <div id="feedback-box" class="hidden rounded-2xl p-4 mb-5 border-2 transition-all">
+                        <div class="flex items-start gap-3">
+                            <div id="feedback-icon" class="text-3xl">🌟</div>
+                            <div class="flex-1">
+                                <h3 id="feedback-title" class="font-display font-bold text-lg">Hebat sekali, Mikha!</h3>
+                                <p id="feedback-message" class="text-sm sm:text-base font-semibold mt-0.5"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Footer Controls -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-2 border-slate-100">
+                        <button onclick="askAIForCurrentQuestion()"
+                            class="card-bounce flex items-center gap-2 bg-violet-100 hover:bg-violet-200 text-violet-900 font-extrabold text-sm sm:text-base px-4 py-3 rounded-2xl border-2 border-violet-300">
+                            <span class="text-xl">🤖</span>
+                            <span>Minta Hint Kakak AI</span>
+                        </button>
+
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button onclick="checkInteractiveAnswer()" id="btn-check-answer"
+                                class="hidden card-bounce bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base sm:text-lg px-6 py-3 rounded-2xl shadow-md border-b-4 border-emerald-700">
+                                Cek Jawaban ✓
+                            </button>
+                            <button onclick="nextQuestion()" id="btn-next-question"
+                                class="card-bounce bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-base sm:text-lg px-6 py-3 rounded-2xl shadow-md border-b-4 border-sky-700 flex items-center gap-2">
+                                <span id="btn-next-label">Soal Berikutnya</span> ➔
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT: KAKAK AI CHAT BUDDY -->
+            <aside class="lg:col-span-5 flex flex-col bg-white rounded-3xl shadow-md border-4 border-amber-200 overflow-hidden h-[560px] lg:h-[640px]">
+                <div class="bg-gradient-to-r from-violet-500 to-purple-600 p-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl border border-white/30">
+                            🤖
+                        </div>
+                        <div>
+                            <h2 class="font-display font-bold text-lg leading-tight">Kakak AI • Teman Belajar</h2>
+                            <p class="text-xs text-purple-100 font-semibold flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-300 inline-block animate-pulse"></span>
+                                Membimbing Mikha langkah demi langkah
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="clearChatHistory()" class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-xl font-bold">
+                        🔄 Reset
+                    </button>
+                </div>
+
+                <!-- Messages Feed -->
+                <div id="chat-messages" class="flex-1 p-4 overflow-y-auto chat-scroll space-y-3 bg-slate-50/70">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-purple-100 border-2 border-purple-300 flex items-center justify-center text-lg shrink-0">
+                            🤖
+                        </div>
+                        <div class="bg-white border-2 border-purple-100 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-sm sm:text-base text-slate-700 leading-relaxed">
+                            <p class="font-bold text-purple-800 mb-1">Halo Mikha sayang! 🌟</p>
+                            <p>Pilih tugas dari Mama di atas, lalu kerjakan pelan-pelan ya. Kalau Mikha butuh petunjuk, tekan tombol <b>"Minta Hint Kakak AI"</b> atau ketik di bawah ini! 😊📚</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Prompt Chips -->
+                <div class="px-3 pt-2.5 pb-1.5 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto">
+                    <button onclick="sendQuickPrompt('Jelaskan soal ini dengan contoh sehari-hari yang mudah untuk anak kelas 1 SD')"
+                        class="shrink-0 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold px-3 py-1.5 rounded-full">
+                        💡 Contoh sederhana
+                    </button>
+                    <button onclick="sendQuickPrompt('Beri aku petunjuk (hint) pelan-pelan tanpa langsung memberi tahu jawabannya')"
+                        class="shrink-0 bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold px-3 py-1.5 rounded-full">
+                        🔍 Petunjuk / Hint
+                    </button>
+                    <button onclick="sendQuickPrompt('Artikan kata-kata bahasa Inggris di soal ini ke bahasa Indonesia')"
+                        class="shrink-0 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold px-3 py-1.5 rounded-full">
+                        🔤 Terjemahkan kata
+                    </button>
+                </div>
+
+                <!-- Chat Input -->
+                <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t-2 border-slate-100 flex items-center gap-2">
+                    <input type="text" id="chat-input" placeholder="Tanya Kakak AI di sini..."
+                        class="flex-1 bg-slate-100 focus:bg-white border-2 border-transparent focus:border-purple-400 rounded-2xl px-4 py-3 text-sm sm:text-base font-semibold text-slate-800 focus:outline-none">
+                    <button type="submit"
+                        class="card-bounce bg-purple-600 hover:bg-purple-700 text-white font-display font-bold px-4 py-3 rounded-2xl shadow-sm">
+                        Kirim 🚀
+                    </button>
+                </form>
+            </aside>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: PARENT DASHBOARD (MODE ORANG TUA - PROTECTED BY PIN)          -->
+    <!-- ===================================================================== -->
+    <div id="parent-mode-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5 flex flex-col gap-5">
+
+        <!-- Parent Dashboard Header & Navigation -->
+        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full">PARENT DASHBOARD</span>
+                    <span class="text-xs text-slate-400 font-semibold">Real-Time Cloud Sync ke Tablet Huawei Mikha</span>
+                </div>
+                <h2 class="text-2xl font-display font-bold mt-1">Kelola Tugas & Pantau Belajar Mikha 👩‍👧</h2>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button onclick="switchParentTab('create')" id="ptab-create"
+                    class="parent-tab-btn bg-amber-400 text-slate-950 font-display font-bold text-sm px-4 py-2.5 rounded-2xl transition">
+                    ➕ Buat & Kirim Tugas
+                </button>
+                <button onclick="switchParentTab('progress')" id="ptab-progress"
+                    class="parent-tab-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-display font-bold text-sm px-4 py-2.5 rounded-2xl transition">
+                    📊 Hasil Belajar Mikha
+                </button>
+                <button onclick="switchParentTab('huawei')" id="ptab-huawei"
+                    class="parent-tab-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-display font-bold text-sm px-4 py-2.5 rounded-2xl transition">
+                    📱 Setup Tablet Huawei & Notif
+                </button>
+            </div>
+        </div>
+
+        <!-- PARENT TAB 1: CREATE & UPLOAD TASK PACK -->
+        <div id="parent-panel-create" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Column (7 cols): Task Metadata + 3 Ways to Add Questions -->
+            <div class="lg:col-span-7 flex flex-col gap-5">
+
+                <!-- Step 1: Task Details -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-slate-200">
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-amber-400 text-slate-950 text-sm flex items-center justify-center font-bold">1</span>
+                        Informasi Paket Tugas Baru
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">Judul Tugas untuk Mikha</label>
+                            <input type="text" id="new-task-title" placeholder="Misal: Latihan Sore English & Math"
+                                class="w-full border-2 border-slate-200 focus:border-amber-400 rounded-2xl px-3.5 py-2.5 text-sm font-bold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">Mata Pelajaran</label>
+                            <select id="new-task-subject"
+                                class="w-full border-2 border-slate-200 focus:border-amber-400 rounded-2xl px-3.5 py-2.5 text-sm font-bold focus:outline-none bg-white">
+                                <option value="English">🇬🇧 English (Cambridge 1)</option>
+                                <option value="Math">🔢 Mathematics (Cambridge 1)</option>
+                                <option value="Science">🔬 Science</option>
+                                <option value="PAI">🕌 PAI / Agama Islam</option>
+                                <option value="PLBJ">🏮 PLBJ (Budaya Jakarta)</option>
+                                <option value="Bahasa Indonesia">📖 Bahasa Indonesia</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">Pesan Semangat dari Mama (Muncul di Notifikasi Mikha)</label>
+                            <input type="text" id="new-task-note" value="Semangat belajar sore ini ya Mikha sayang! Kalau bingung tanya Kakak AI 🌟"
+                                class="w-full border-2 border-slate-200 focus:border-amber-400 rounded-2xl px-3.5 py-2.5 text-sm font-bold focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Add Questions (3 Modes) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-slate-200">
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-amber-400 text-slate-950 text-sm flex items-center justify-center font-bold">2</span>
+                        Tambahkan Soal ke Paket Tugas
+                    </h3>
+
+                    <!-- Sub-tabs for Question Input Methods -->
+                    <div class="flex flex-wrap gap-2 mb-4 pb-3 border-b border-slate-100">
+                        <button onclick="switchAddQMethod('ai')" id="qmethod-btn-ai"
+                            class="qmethod-btn bg-purple-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl">
+                            🪄 AI Auto-Convert dari Teks/Materi
+                        </button>
+                        <button onclick="switchAddQMethod('manual')" id="qmethod-btn-manual"
+                            class="qmethod-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl">
+                            ✍️ Input Manual Cepat
+                        </button>
+                        <button onclick="switchAddQMethod('template')" id="qmethod-btn-template"
+                            class="qmethod-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl">
+                            📚 Template Materi Kelas 1
+                        </button>
+                    </div>
+
+                    <!-- Method A: AI Auto-Convert -->
+                    <div id="qmethod-panel-ai" class="space-y-3">
+                        <p class="text-xs font-bold text-slate-600">
+                            Tempelkan teks materi PR, daftar kosakata, atau topik ujian Mikha. AI akan otomatis menyusunnya menjadi soal pilihan ganda yang ramah untuk usia 6 tahun!
+                        </p>
+                        <textarea id="ai-raw-material" rows="3"
+                            placeholder="Contoh: Materi English besok tentang Prepositions (in, on, under, next to) dan nama-nama hari (Monday sampai Sunday). Buatkan 3 soal latihan."
+                            class="w-full border-2 border-purple-200 focus:border-purple-500 rounded-2xl p-3 text-sm font-semibold focus:outline-none"></textarea>
+                        <div class="flex items-center justify-between gap-3">
+                            <select id="ai-question-count" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white">
+                                <option value="3">Buat 3 Soal</option>
+                                <option value="5">Buat 5 Soal</option>
+                            </select>
+                            <button onclick="parentGenerateQuestionsWithAI()" id="btn-parent-ai-gen"
+                                class="card-bounce bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-sm px-5 py-2.5 rounded-2xl shadow-sm flex items-center gap-2">
+                                <span>✨ Ubah Jadi Soal Interaktif</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Method B: Manual Quick Entry -->
+                    <div id="qmethod-panel-manual" class="hidden space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-500 uppercase">Tipe Soal</label>
+                                <select id="manual-q-type" onchange="toggleManualQTypeFields()"
+                                    class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white">
+                                    <option value="multiple_choice">Pilihan Ganda</option>
+                                    <option value="word_bank">Isi Kata (Word Bank)</option>
+                                    <option value="word_order">Susun Kalimat</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-500 uppercase">Emoji Ilustrasi</label>
+                                <input type="text" id="manual-q-emoji" value="🌟 📚"
+                                    class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-500 uppercase">Topik Singkat</label>
+                                <input type="text" id="manual-q-topic" placeholder="Misal: Addition"
+                                    class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-500 uppercase">Pertanyaan</label>
+                            <input type="text" id="manual-q-text" placeholder="Tulis pertanyaan untuk Mikha..."
+                                class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold">
+                        </div>
+
+                        <div id="manual-options-wrapper" class="grid grid-cols-2 gap-2">
+                            <input type="text" id="manual-opt-0" placeholder="Opsi A (Jawaban Benar)" class="border-2 border-emerald-200 bg-emerald-50/40 rounded-xl px-3 py-2 text-xs font-bold">
+                            <input type="text" id="manual-opt-1" placeholder="Opsi B" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                            <input type="text" id="manual-opt-2" placeholder="Opsi C" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                            <input type="text" id="manual-opt-3" placeholder="Opsi D" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                        </div>
+
+                        <div id="manual-sentence-wrapper" class="hidden">
+                            <label class="block text-[11px] font-extrabold text-slate-500 uppercase">Kalimat Utuh yang Benar (Untuk Susun Kalimat)</label>
+                            <input type="text" id="manual-full-sentence" placeholder="Contoh: I have three red apples."
+                                class="w-full border-2 border-indigo-200 rounded-xl px-3 py-2 text-sm font-bold">
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-500 uppercase">Petunjuk / Hint jika Mikha bingung</label>
+                            <input type="text" id="manual-q-hint" placeholder="Contoh: Coba hitung jumlah gambarnya pelan-pelan ya!"
+                                class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                        </div>
+
+                        <button onclick="addManualQuestionToDraft()"
+                            class="card-bounce bg-slate-800 hover:bg-slate-900 text-white font-display font-bold text-sm px-4 py-2.5 rounded-2xl">
+                            ➕ Tambahkan ke Daftar Soal
+                        </button>
+                    </div>
+
+                    <!-- Method C: Grade 1 Templates -->
+                    <div id="qmethod-panel-template" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="loadTemplateIntoDraft('english_prep')"
+                            class="text-left p-3 rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 transition">
+                            <div class="font-display font-bold text-sm text-sky-900">🇬🇧 English: Prepositions & Days</div>
+                            <div class="text-xs text-sky-700 font-semibold">3 soal (in, on, under & nama hari)</div>
+                        </button>
+                        <button onclick="loadTemplateIntoDraft('math_clock')"
+                            class="text-left p-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition">
+                            <div class="font-display font-bold text-sm text-emerald-900">🔢 Math: Clock & Addition 20</div>
+                            <div class="text-xs text-emerald-700 font-semibold">3 soal (o'clock, half past & penjumlahan)</div>
+                        </button>
+                        <button onclick="loadTemplateIntoDraft('science_mat')"
+                            class="text-left p-3 rounded-2xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 transition">
+                            <div class="font-display font-bold text-sm text-purple-900">🔬 Science: Objects & Materials</div>
+                            <div class="text-xs text-purple-700 font-semibold">3 soal (waterproof, soft/hard, glass/metal)</div>
+                        </button>
+                        <button onclick="loadTemplateIntoDraft('pai_rukun')"
+                            class="text-left p-3 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 transition">
+                            <div class="font-display font-bold text-sm text-amber-900">🕌 PAI: Rukun Iman & Kisah Nabi</div>
+                            <div class="text-xs text-amber-700 font-semibold">3 soal (Rukun Iman, Nabi Nuh, Adab Qur'an)</div>
+                        </button>
+                        <button onclick="loadTemplateIntoDraft('plbj_betawi')"
+                            class="text-left p-3 rounded-2xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 transition sm:col-span-2">
+                            <div class="font-display font-bold text-sm text-rose-900">🏮 PLBJ: Kue Khas Betawi & Ondel-Ondel</div>
+                            <div class="text-xs text-rose-700 font-semibold">3 soal pengenalan budaya Jakarta kelas 1 SD</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column (5 cols): Draft Preview & Publish + Notification Trigger -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-4 border-amber-300 flex flex-col h-full">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display font-bold text-lg text-slate-900">
+                            📦 Preview Paket Soal (<span id="draft-q-count">0</span>)
+                        </h3>
+                        <button onclick="clearDraftQuestions()" class="text-xs font-bold text-rose-600 hover:underline">
+                            Hapus Semua
+                        </button>
+                    </div>
+
+                    <div id="draft-questions-list" class="flex-1 space-y-2.5 max-h-[340px] overflow-y-auto chat-scroll pr-1 mb-4">
+                        <div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 text-slate-400 text-sm font-bold">
+                            Belum ada soal di paket ini.<br>Gunakan AI Auto-Convert atau Template di sebelah kiri!
+                        </div>
+                    </div>
+
+                    <!-- Publish & Notification Actions -->
+                    <div class="space-y-2.5 pt-3 border-t-2 border-slate-100">
+                        <button onclick="publishTaskPackToMikha()" id="btn-publish-task"
+                            class="w-full card-bounce bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-display font-bold text-base sm:text-lg py-3.5 px-5 rounded-2xl shadow-lg border-b-4 border-emerald-800 flex items-center justify-center gap-2">
+                            <span>🚀 Kirim Tugas & Notif ke Tablet Mikha</span>
+                        </button>
+
+                        <button onclick="shareTaskViaWhatsAppOrTelegram()"
+                            class="w-full card-bounce bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-xs sm:text-sm py-2.5 px-4 rounded-2xl border border-sky-300 flex items-center justify-center gap-2">
+                            <span>📲 Kirim Pengingat Ekstra via WhatsApp / Telegram</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PARENT TAB 2: MIKHA'S PROGRESS & RESULTS -->
+        <div id="parent-panel-progress" class="hidden bg-white rounded-3xl p-6 shadow-sm border-2 border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                    <h3 class="font-display font-bold text-xl text-slate-900">📊 Riwayat Belajar & Bintang Mikha</h3>
+                    <p class="text-xs font-bold text-slate-500">Tersinkronisasi otomatis setiap kali Mikha menyelesaikan latihan di tablet.</p>
+                </div>
+                <div class="bg-amber-100 text-amber-900 font-display font-bold px-4 py-2 rounded-2xl border border-amber-300">
+                    Total Bintang Terkumpul: <span id="parent-total-stars">0</span> ⭐
+                </div>
+            </div>
+
+            <div id="progress-history-list" class="space-y-3">
+                <div class="text-center py-10 bg-slate-50 rounded-2xl text-slate-400 font-bold text-sm">
+                    Belum ada riwayat tugas yang diselesaikan hari ini. Ayo ajak Mikha mulai mengerjakan soal! 🌟
+                </div>
+            </div>
+        </div>
+
+        <!-- PARENT TAB 3: HUAWEI TABLET SETUP & SETTINGS -->
+        <div id="parent-panel-huawei" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Huawei Tablet Guide -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-slate-200 space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-3xl">📱</span>
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-slate-900">Panduan Pasang di Tablet Huawei Mikha</h3>
+                        <p class="text-xs font-bold text-slate-500">Agar tampil layar penuh & notifikasi tugas berjalan lancar di HarmonyOS</p>
+                    </div>
+                </div>
+                <ol class="list-decimal list-inside space-y-2.5 text-sm font-semibold text-slate-700 bg-amber-50/70 p-4 rounded-2xl border border-amber-200">
+                    <li>Buka link aplikasi ini menggunakan <b>Huawei Browser</b> di tablet Mikha.</li>
+                    <li>Ketuk ikon menu <b>titik tiga (⋮)</b> di pojok kanan bawah/atas browser.</li>
+                    <li>Pilih <b>"Tambahkan ke Layar Utama" (Add to Home Screen)</b> agar muncul ikon 🦁 <i>Teman Belajar Mikha</i> seperti aplikasi.</li>
+                    <li>Setiap kali Mama menekan <b>"Kirim Tugas & Notif ke Tablet Mikha"</b> dari HP Mama, layar tablet Mikha akan otomatis memunculkan <b>Banner Hadiah Tugas Baru + Bunyi Lonceng</b> secara <i>real-time</i>!</li>
+                </ol>
+            </div>
+
+            <!-- Security PIN & Webhook Settings -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-slate-200 space-y-4">
+                <h3 class="font-display font-bold text-lg text-slate-900">🔐 Pengaturan PIN Orang Tua & Notifikasi</h3>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">Ubah PIN Mode Orang Tua (4 Digit)</label>
+                    <div class="flex gap-2">
+                        <input type="password" id="setting-new-pin" maxlength="4" placeholder="PIN Baru (Default: 1234)"
+                            class="flex-1 border-2 border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-bold">
+                        <button onclick="saveParentPin()"
+                            class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2.5 rounded-2xl">
+                            Simpan PIN
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">Uji Suara Notifikasi Tablet Mikha</label>
+                    <button onclick="playGentleBell(); showToast('🔔', 'Ting-tong! Suara notifikasi tugas baru berfungsi!')"
+                        class="w-full bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm py-2.5 px-4 rounded-2xl border border-amber-300">
+                        🔊 Tes Bunyi Lonceng Notifikasi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PIN LOCK MODAL FOR PARENT DASHBOARD                                   -->
+    <!-- ===================================================================== -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-amber-300 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-3xl flex items-center justify-center mx-auto mb-3">
+                🔐
+            </div>
+            <h3 class="font-display font-bold text-xl text-slate-900">Masuk Mode Orang Tua</h3>
+            <p class="text-xs font-bold text-slate-500 mt-1 mb-4">Masukkan 4 digit PIN Mama/Papa (Default: 1234)</p>
+
+            <input type="password" id="pin-input" maxlength="4" inputmode="numeric" placeholder="••••"
+                onkeyup="if(event.key==='Enter') verifyParentPin()"
+                class="w-40 text-center tracking-[0.5em] font-display text-2xl font-bold border-2 border-slate-300 focus:border-amber-500 rounded-2xl py-2.5 mb-3 focus:outline-none">
+            <p id="pin-error" class="hidden text-xs font-extrabold text-rose-600 mb-3">PIN salah, coba lagi ya Mama/Papa!</p>
+
+            <div class="flex gap-2 justify-center">
+                <button onclick="closePinModal()"
+                    class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-2xl text-sm">
+                    Batal
+                </button>
+                <button onclick="verifyParentPin()"
+                    class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-display font-bold py-2.5 rounded-2xl text-sm">
+                    Buka Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Banner (No browser alert/confirm used) -->
+    <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm items-center gap-2 transition-all">
+        <span id="toast-emoji">✨</span>
+        <span id="toast-text">Pesan</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FIREBASE CLOUD SYNC + APPLICATION LOGIC                               -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, addDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. DEFAULT INITIAL CURRICULUM PACKS (GRADE 1)
+        // ==========================================
+        const DEFAULT_TASK_PACKS = [
+            {
+                id: 'default-eng-1',
+                title: 'English: Prepositions & Days',
+                subject: 'English',
+                note: 'Ayo belajar posisi benda (in, on, under) dan nama-nama hari!',
+                isNew: false,
+                createdAt: Date.now() - 3600000,
+                questions: [
+                    {
+                        type: 'multiple_choice',
+                        topic: 'Prepositions of Place',
+                        emoji: '🐱 📦',
+                        visualCaption: 'Kucing berada di dalam kotak (The cat is inside the box)',
+                        question: 'Where is the cat? The cat is _____ the box.',
+                        options: ['in', 'on', 'under', 'next to'],
+                        answer: 'in',
+                        hint: 'Di dalam dalam bahasa Inggris adalah "in".'
+                    },
+                    {
+                        type: 'word_bank',
+                        topic: 'Pets & Animals',
+                        emoji: '🐰 🥕',
+                        visualCaption: 'Hewan bertelinga panjang yang suka wortel',
+                        question: 'Complete: "I have a cute white _____."',
+                        wordBank: ['rabbit', 'fish', 'turtle', 'bird'],
+                        answer: 'rabbit',
+                        hint: 'Kelinci dalam bahasa Inggris adalah "rabbit".'
+                    },
+                    {
+                        type: 'word_order',
+                        topic: 'Food & Counting',
+                        emoji: '🍎 🍎 🍎',
+                        visualCaption: 'Susun kata menjadi kalimat yang benar!',
+                        question: 'Arrange the words into a correct sentence:',
+                        words: ['three', 'I', 'apples.', 'have'],
+                        answer: 'I have three apples.',
+                        hint: 'Mulai dengan "I", lalu "have", jumlahnya "three", lalu "apples."'
+                    },
+                    {
+                        type: 'multiple_choice',
+                        topic: 'Days of the Week',
+                        emoji: '📅 🏫',
+                        visualCaption: 'Monday ➔ Tuesday ➔ ?',
+                        question: 'What day comes after Tuesday?',
+                        options: ['Wednesday', 'Sunday', 'Friday', 'Monday'],
+                        answer: 'Wednesday',
+                        hint: 'Setelah Selasa (Tuesday) adalah hari Rabu (Wednesday).'
+                    }
+                ]
+            },
+            {
+                id: 'default-math-1',
+                title: 'Math: Clock & Addition 20',
+                subject: 'Math',
+                note: 'Latihan membaca jam & berhitung cepat sampai 20!',
+                isNew: false,
+                createdAt: Date.now() - 7200000,
+                questions: [
+                    {
+                        type: 'multiple_choice',
+                        topic: 'Clock Reading',
+                        emoji: '🕒',
+                        visualCaption: 'Jarum pendek di angka 3, jarum panjang di angka 12',
+                        question: 'Look at the clock! What time is it?',
+                        options: ["3 o'clock", "12 o'clock", "Half past 3", "6 o'clock"],
+                        answer: "3 o'clock",
+                        hint: 'Jarum panjang di angka 12 dibaca "o\'clock".'
+                    },
+                    {
+                        type: 'multiple_choice',
+                        topic: 'Addition up to 20',
+                        emoji: '🍓🍓🍓🍓🍓 + 🍓🍓🍓🍓',
+                        visualCaption: 'Hitung semua stroberi (5 + 4)',
+                        question: 'What is 5 + 4?',
+                        options: ['9', '8', '10', '7'],
+                        answer: '9',
+                        hint: 'Simpan 5 di kepala, hitung maju 4 jari: 6, 7, 8, 9!'
+                    },
+                    {
+                        type: 'multiple_choice',
+                        topic: 'Size Comparison',
+                        emoji: '🦒 vs 🐁',
+                        visualCaption: 'Giraffe (Jerapah) and Mouse (Tikus)',
+                        question: 'Which animal is TALLER?',
+                        options: ['Giraffe', 'Mouse', 'Ant', 'Cat'],
+                        answer: 'Giraffe',
+                        hint: '"Taller" artinya lebih tinggi. Jerapah lehernya tinggi sekali!'
+                    }
+                ]
+            },
+            {
+                id: 'default-sci-pai-1',
+                title: 'Science & PAI: Materials & Iman',
+                subject: 'Science',
+                note: 'Mengenal benda tahan air dan Rukun Iman!',
+                isNew: false,
+                createdAt: Date.now() - 10800000,
+                questions: [
+                    {
+                        type: 'word_bank',
+                        topic: 'Science: Waterproof',
+                        emoji: '☔ 🌧️',
+                        visualCaption: 'Payung melindungi kita agar tidak basah saat hujan',
+                        question: 'An umbrella is made of _____ material.',
+                        wordBank: ['waterproof', 'absorbent', 'soft', 'paper'],
+                        answer: 'waterproof',
+                        hint: 'Tahan air disebut "waterproof".'
+                    },
+                    {
+                        type: 'multiple_choice',
+                        topic: 'PAI: Rukun Iman',
+                        emoji: '🕌 ✨',
+                        visualCaption: 'Rukun Iman ada 6 perkara',
+                        question: 'Apakah Rukun Iman yang pertama (ke-1)?',
+                        options: [
+                            'Iman kepada Allah SWT',
+                            'Iman kepada Malaikat',
+                            'Iman kepada Kitab-kitab Allah',
+                            'Iman kepada Rasul'
+                        ],
+                        answer: 'Iman kepada Allah SWT',
+                        hint: 'Yang pertama adalah percaya kepada Allah SWT.'
+                    },
+                    {
+                        type: 'word_bank',
+                        topic: 'PAI: Kisah Nabi',
+                        emoji: '🚢 🌊 🕊️',
+                        visualCaption: 'Nabi yang membuat kapal besar atas perintah Allah',
+                        question: 'Nabi yang membuat kapal besar saat banjir besar adalah Nabi _____ a.s.',
+                        wordBank: ['Nuh', 'Adam', 'Idris', 'Hud'],
+                        answer: 'Nuh',
+                        hint: 'Nabi Nuh a.s. membuat bahtera/kapal yang sangat besar.'
+                    }
+                ]
+            }
+        ];
+
+        const PARENT_TEMPLATES = {
+            english_prep: [
+                {
+                    type: 'multiple_choice', topic: 'Prepositions', emoji: '⚽ 🪑',
+                    visualCaption: 'The ball is under the chair (Bola ada di bawah kursi)',
+                    question: 'Where is the ball? It is _____ the chair.',
+                    options: ['under', 'in', 'on', 'above'], answer: 'under',
+                    hint: 'Di bawah dalam bahasa Inggris adalah "under".'
+                },
+                {
+                    type: 'multiple_choice', topic: 'Days of the Week', emoji: '🌞 📅',
+                    visualCaption: 'Friday ➔ Saturday ➔ ?',
+                    question: 'What day comes after Saturday?',
+                    options: ['Sunday', 'Monday', 'Tuesday', 'Friday'], answer: 'Sunday',
+                    hint: 'Hari Minggu setelah Sabtu (Saturday) adalah Sunday!'
+                },
+                {
+                    type: 'word_order', topic: 'Sentence Order', emoji: '🐶 ❤️',
+                    visualCaption: 'Susun menjadi kalimat yang tepat!',
+                    question: 'Arrange the words:',
+                    words: ['dog.', 'love', 'I', 'my'], answer: 'I love my dog.',
+                    hint: 'Mulai dari "I" lalu "love".'
+                }
+            ],
+            math_clock: [
+                {
+                    type: 'multiple_choice', topic: 'Clock Reading', emoji: '🕢',
+                    visualCaption: 'Jarum panjang di angka 6 (setengah jam lewat)',
+                    question: 'When the long hand points to 6, we say...',
+                    options: ['Half past', "O'clock", 'Quarter to', 'Midnight'], answer: 'Half past',
+                    hint: 'Jarum panjang di angka 6 artinya lewat 30 menit atau "Half past".'
+                },
+                {
+                    type: 'multiple_choice', topic: 'Addition up to 20', emoji: '🍪 12 + 5',
+                    visualCaption: '12 kue ditambah 5 kue',
+                    question: 'What is 12 + 5?',
+                    options: ['17', '16', '18', '15'], answer: '17',
+                    hint: 'Hitung maju dari 12 sebanyak 5 langkah: 13, 14, 15, 16, 17!'
+                },
+                {
+                    type: 'word_bank', topic: 'Patterns', emoji: '🔺 🟡 🔺 🟡 ?',
+                    visualCaption: 'Lihat urutan bentuknya!',
+                    question: 'The next shape in the pattern is _____',
+                    wordBank: ['Triangle', 'Circle', 'Square', 'Star'], answer: 'Triangle',
+                    hint: 'Segitiga, lingkaran, segitiga, lingkaran, lalu segitiga (Triangle)!'
+                }
+            ],
+            science_mat: [
+                {
+                    type: 'multiple_choice', topic: 'Materials', emoji: '🪟 🔍',
+                    visualCaption: 'Kaca jendela yang bening',
+                    question: 'Windows are made of _____ because we can see through it.',
+                    options: ['Glass', 'Wood', 'Metal', 'Fabric'], answer: 'Glass',
+                    hint: 'Kaca dalam bahasa Inggris adalah Glass.'
+                },
+                {
+                    type: 'word_bank', topic: 'Properties', emoji: '🧽 💧',
+                    visualCaption: 'Spons menyerap air dengan cepat',
+                    question: 'A sponge soaks up water. It is _____.',
+                    wordBank: ['absorbent', 'waterproof', 'hard', 'shiny'], answer: 'absorbent',
+                    hint: 'Menyerap air disebut "absorbent".'
+                },
+                {
+                    type: 'multiple_choice', topic: 'Hard vs Soft', emoji: '🪨 🧸',
+                    visualCaption: 'Batu (Rock) dan Boneka (Teddy)',
+                    question: 'Which object is HARD?',
+                    options: ['Rock', 'Pillow', 'Teddy bear', 'Cotton'], answer: 'Rock',
+                    hint: 'Batu (Rock) terasa keras (hard).'
+                }
+            ],
+            pai_rukun: [
+                {
+                    type: 'multiple_choice', topic: 'Rukun Iman', emoji: '👼 ✨',
+                    visualCaption: 'Rukun Iman ke-2',
+                    question: 'Rukun Iman yang kedua adalah iman kepada...',
+                    options: ['Malaikat-malaikat Allah', 'Kitab Allah', 'Hari Kiamat', 'Qada dan Qadar'], answer: 'Malaikat-malaikat Allah',
+                    hint: 'Urutan Rukun Iman: 1. Allah, 2. Malaikat.'
+                },
+                {
+                    type: 'multiple_choice', topic: 'Adab Mengaji', emoji: '📖 🤲',
+                    visualCaption: 'Membaca Ta’awudz dan Basmalah',
+                    question: 'Sebelum membaca Al-Qur’an kita membaca Bismillahir-rahmanir-rahim yang disebut...',
+                    options: ['Basmalah', 'Hamdalah', 'Takbir', 'Tasbih'], answer: 'Basmalah',
+                    hint: 'Bacaan Bismillah disebut Basmalah.'
+                },
+                {
+                    type: 'word_bank', topic: 'Thaharah', emoji: '💧 🧼',
+                    visualCaption: 'Bersuci sebelum shalat',
+                    question: 'Sebelum melaksanakan shalat, umat Islam wajib ber_____ terlebih dahulu.',
+                    wordBank: ['wudhu', 'tidur', 'makan', 'bermain'], answer: 'wudhu',
+                    hint: 'Bersuci menggunakan air sebelum shalat disebut wudhu.'
+                }
+            ],
+            plbj_betawi: [
+                {
+                    type: 'multiple_choice', topic: 'Kue Khas Betawi', emoji: '🥞 🥥',
+                    visualCaption: 'Kue manis legit khas Jakarta berwarna cokelat dengan santan',
+                    question: 'Kue khas Betawi yang terkenal manis dan terbuat dari tepung ketan serta gula merah adalah...',
+                    options: ['Kue Dodol Betawi', 'Kue Lumpur', 'Bika Ambon', 'Bakpia'], answer: 'Kue Dodol Betawi',
+                    hint: 'Dodol Betawi adalah salah satu oleh-oleh khas Jakarta!'
+                },
+                {
+                    type: 'multiple_choice', topic: 'Ikon Jakarta', emoji: '🎭 🎶',
+                    visualCaption: 'Boneka raksasa khas budaya Betawi',
+                    question: 'Pertunjukan boneka besar khas budaya Betawi yang diiringi musik tanjidor disebut...',
+                    options: ['Ondel-ondel', 'Reog', 'Barongsai', 'Wayang Kulit'], answer: 'Ondel-ondel',
+                    hint: 'Boneka besar khas Jakarta bernama Ondel-ondel.'
+                },
+                {
+                    type: 'word_bank', topic: 'Minuman Khas Betawi', emoji: '🍹 🌿',
+                    visualCaption: 'Minuman segar berwarna merah dari rempah-rempah',
+                    question: 'Minuman tradisional khas Betawi yang menyehatkan dan berwarna merah adalah Bir _____.',
+                    wordBank: ['Pletok', 'Susu', 'Kelapa', 'Teh'], answer: 'Pletok',
+                    hint: 'Namanya Bir Pletok (tidak memabukkan dan terbuat dari jahe & kayu secang).'
+                }
+            ]
+        };
+
+        // ==========================================
+        // 2. STATE & FIREBASE INITIALIZATION
+        // ==========================================
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'teman-belajar-mikha-v1';
+
+        let allTaskPacks = [...DEFAULT_TASK_PACKS];
+        let activePackId = DEFAULT_TASK_PACKS[0].id;
+        let currentQuestionIndex = 0;
+        let isQuestionAnswered = false;
+        let selectedWordBankValue = null;
+        let orderedWords = [];
+        let starsEarned = 0;
+        let studySeconds = 0;
+        let isParentModeOpen = false;
+        let parentPin = '1234';
+        let draftQuestions = [];
+        let progressLogs = [];
+        let knownTaskIds = new Set(DEFAULT_TASK_PACKS.map(p => p.id));
+        let isInitialSnapshotDone = false;
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+
+                    if (currentUser) {
+                        subscribeToCloudData();
+                        document.getElementById('cloud-status-text').textContent = 'Cloud Tablet Sync';
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('Running in standalone mode:', err);
+            }
+            document.getElementById('cloud-status-text').textContent = 'Mode Lokal Siap';
+            renderTaskPackCards();
+            renderCurrentQuestion();
+        }
+
+        function subscribeToCloudData() {
+            if (!db || !currentUser) return;
+
+            // 1. Listen to Shared Task Packs (Public collection so Mama's phone & Mikha's Huawei Tablet sync in real time)
+            const tasksCol = collection(db, 'artifacts', appId, 'public', 'data', 'mikha_tasks');
+            onSnapshot(tasksCol, (snapshot) => {
+                const cloudPacks = [];
+                let newlyArrivedPack = null;
+
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const pack = {
+                        id: docSnap.id,
+                        title: data.title || 'Tugas Baru',
+                        subject: data.subject || 'English',
+                        note: data.note || '',
+                        createdAt: data.createdAt || Date.now(),
+                        questions: typeof data.questionsJson === 'string' ? JSON.parse(data.questionsJson) : (data.questions || [])
+                    };
+                    cloudPacks.push(pack);
+
+                    // Detect brand new task pushed by Mama while tablet is open!
+                    if (isInitialSnapshotDone && !knownTaskIds.has(pack.id)) {
+                        newlyArrivedPack = pack;
+                    }
+                    knownTaskIds.add(pack.id);
+                });
+
+                // Sort newest first in JS memory (no orderBy in query per Rule 2)
+                cloudPacks.sort((a, b) => b.createdAt - a.createdAt);
+
+                // Merge cloud packs + default packs
+                allTaskPacks = [...cloudPacks, ...DEFAULT_TASK_PACKS];
+
+                if (!isInitialSnapshotDone && cloudPacks.length > 0) {
+                    // Check if there is a very recent task created within the last 2 hours
+                    const latest = cloudPacks[0];
+                    if (Date.now() - latest.createdAt < 7200000) {
+                        triggerNewTaskNotification(latest, false);
+                    }
+                }
+
+                if (newlyArrivedPack) {
+                    triggerNewTaskNotification(newlyArrivedPack, true);
+                }
+
+                isInitialSnapshotDone = true;
+                renderTaskPackCards();
+                if (!allTaskPacks.find(p => p.id === activePackId)) {
+                    activePackId = allTaskPacks[0].id;
+                    currentQuestionIndex = 0;
+                }
+                renderCurrentQuestion();
+            }, (err) => {
+                console.warn('Firestore tasks listener warning:', err);
+            });
+
+            // 2. Listen to Progress Logs & Settings
+            const progressCol = collection(db, 'artifacts', appId, 'public', 'data', 'mikha_progress');
+            onSnapshot(progressCol, (snapshot) => {
+                const logs = [];
+                let totalStars = 0;
+                snapshot.forEach(d => {
+                    const item = d.data();
+                    logs.push(item);
+                    totalStars += (item.stars || 0);
+                });
+                logs.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+                progressLogs = logs;
+                if (totalStars > starsEarned) {
+                    starsEarned = totalStars;
+                    document.getElementById('star-count').textContent = starsEarned;
+                }
+                renderParentProgressList();
+            }, (err) => {
+                console.warn('Firestore progress listener warning:', err);
+            });
+
+            // 3. Load Parent PIN setting if saved
+            const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'mikha_settings', 'config');
+            getDoc(settingsDoc).then(snap => {
+                if (snap.exists() && snap.data().parentPin) {
+                    parentPin = snap.data().parentPin;
+                }
+            }).catch(() => {});
+        }
+
+        // ==========================================
+        // 3. TASK NOTIFICATION SYSTEM (HUAWEI TABLET)
+        // ==========================================
+        function triggerNewTaskNotification(pack, playSound = true) {
+            const banner = document.getElementById('new-task-banner');
+            document.getElementById('banner-task-title').textContent = `${pack.subject}: ${pack.title}`;
+            document.getElementById('banner-task-note').textContent = pack.note || 'Ada latihan baru dari Mama untuk Mikha!';
+            document.getElementById('banner-task-time').textContent = 'Baru dikirim Mama ✨';
+            banner.classList.remove('hidden');
+
+            const badge = document.getElementById('notif-badge-count');
+            badge.textContent = 'NEW';
+            badge.classList.remove('hidden');
+
+            if (playSound) {
+                playGentleBell();
+            }
+            showToast('🎁', `Tugas Baru dari Mama: "${pack.title}"!`);
+        }
+
+        window.startLatestAssignedTask = function() {
+            if (allTaskPacks.length > 0) {
+                selectTaskPack(allTaskPacks[0].id);
+                document.getElementById('new-task-banner').classList.add('hidden');
+                document.getElementById('notif-badge-count').classList.add('hidden');
+                document.getElementById('quiz-container').scrollIntoView({ behavior: 'smooth' });
+            }
+        };
+
+        window.scrollToNewTasks = function() {
+            const banner = document.getElementById('new-task-banner');
+            if (!banner.classList.contains('hidden')) {
+                banner.scrollIntoView({ behavior: 'smooth' });
+                playGentleBell();
+            } else {
+                document.getElementById('task-pack-list').scrollIntoView({ behavior: 'smooth' });
+                showToast('📋', 'Semua tugas Mikha ada di daftar di atas!');
+            }
+        };
+
+        // Gentle Web Audio API Chime (Works reliably on Huawei Tablet without external audio files)
+        window.playGentleBell = function() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 - E5 - G5 - C6 cheerful arpeggio
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.12);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.55);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.12);
+                    osc.stop(ctx.currentTime + idx * 0.12 + 0.6);
+                });
+            } catch (e) {
+                // Ignore if browser blocks autoplay before first tap
+            }
+        };
+
+        // ==========================================
+        // 4. MIKHA QUIZ ENGINE & INTERACTIONS
+        // ==========================================
+        function renderTaskPackCards() {
+            const container = document.getElementById('task-pack-list');
+            container.innerHTML = '';
+
+            allTaskPacks.forEach((pack, idx) => {
+                const isSelected = pack.id === activePackId;
+                const isCustomFromMom = !pack.id.startsWith('default-');
+                const card = document.createElement('button');
+                card.onclick = () => selectTaskPack(pack.id);
+                card.className = `card-bounce text-left p-3.5 rounded-2xl border-2 transition-all flex flex-col justify-between ${
+                    isSelected
+                        ? 'bg-sky-500 text-white border-sky-700 shadow-md'
+                        : 'bg-amber-50/70 hover:bg-amber-100 text-slate-800 border-amber-200'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                            isSelected ? 'bg-white/25 text-white' : 'bg-white text-amber-800'
+                        }">
+                            ${pack.subject}
+                        </span>
+                        ${isCustomFromMom ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-500 text-white">Tugas Mama ✨</span>` : ''}
+                    </div>
+                    <div class="font-display font-bold text-sm sm:text-base leading-snug line-clamp-1">${pack.title}</div>
+                    <div class="text-xs font-bold mt-1 ${isSelected ? 'text-sky-100' : 'text-slate-500'}">
+                        ${pack.questions.length} Soal Latihan
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.selectTaskPack = function(packId) {
+            activePackId = packId;
+            currentQuestionIndex = 0;
+            renderTaskPackCards();
+            renderCurrentQuestion();
+        };
+
+        function getActivePack() {
+            return allTaskPacks.find(p => p.id === activePackId) || allTaskPacks[0];
+        }
+
+        function renderCurrentQuestion() {
+            const pack = getActivePack();
+            if (!pack || !pack.questions || pack.questions.length === 0) return;
+
+            const q = pack.questions[currentQuestionIndex];
+            isQuestionAnswered = false;
+            selectedWordBankValue = null;
+            orderedWords = [];
+
+            document.getElementById('quiz-subject-badge').textContent = pack.subject;
+            document.getElementById('quiz-topic-badge').textContent = `Topik: ${q.topic || pack.title}`;
+            document.getElementById('question-number').textContent = currentQuestionIndex + 1;
+            document.getElementById('question-total').textContent = pack.questions.length;
+
+            document.getElementById('question-emoji').textContent = q.emoji || '🌟';
+            document.getElementById('question-visual-caption').textContent = q.visualCaption || pack.note || '';
+            document.getElementById('question-text').textContent = q.question;
+
+            const isLast = currentQuestionIndex === pack.questions.length - 1;
+            document.getElementById('btn-next-label').textContent = isLast ? 'Selesaikan Tugas 🎉' : 'Soal Berikutnya';
+
+            document.getElementById('feedback-box').classList.add('hidden');
+            const btnCheck = document.getElementById('btn-check-answer');
+            const answerArea = document.getElementById('answer-area');
+            answerArea.innerHTML = '';
+
+            if (q.type === 'multiple_choice' || !q.type) {
+                btnCheck.classList.add('hidden');
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                const letters = ['A', 'B', 'C', 'D'];
+
+                (q.options || []).forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn card-bounce text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 font-bold text-base sm:text-lg text-slate-800 flex items-center gap-3';
+                    btn.innerHTML = `
+                        <span class="w-9 h-9 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center font-display text-sm font-bold text-slate-600 shrink-0">${letters[idx] || '•'}</span>
+                        <span>${opt}</span>
+                    `;
+                    btn.onclick = () => handleMultipleChoice(btn, opt, q.answer, q.hint);
+                    grid.appendChild(btn);
+                });
+                answerArea.appendChild(grid);
+
+            } else if (q.type === 'word_bank') {
+                btnCheck.classList.remove('hidden');
+                const slot = document.createElement('div');
+                slot.id = 'word-bank-slot';
+                slot.className = 'mb-4 p-4 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/60 text-center font-display text-xl font-bold text-sky-700 min-h-[60px] flex items-center justify-center';
+                slot.textContent = 'Ketuk salah satu kotak kata di bawah 👇';
+
+                const bankRow = document.createElement('div');
+                bankRow.className = 'flex flex-wrap justify-center gap-3';
+                (q.wordBank || []).forEach(word => {
+                    const chip = document.createElement('button');
+                    chip.className = 'word-chip card-bounce px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 font-display font-bold text-lg text-amber-950 shadow-sm';
+                    chip.textContent = word;
+                    chip.onclick = () => {
+                        if (isQuestionAnswered) return;
+                        selectedWordBankValue = word;
+                        slot.textContent = `Pilihan Mikha: "${word}"`;
+                        slot.classList.remove('border-dashed', 'text-sky-700');
+                        slot.classList.add('border-solid', 'bg-amber-50', 'border-amber-400', 'text-amber-950');
+                        document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('ring-4', 'ring-amber-400'));
+                        chip.classList.add('ring-4', 'ring-amber-400');
+                    };
+                    bankRow.appendChild(chip);
+                });
+
+                answerArea.appendChild(slot);
+                answerArea.appendChild(bankRow);
+
+            } else if (q.type === 'word_order') {
+                btnCheck.classList.remove('hidden');
+                const sentenceBox = document.createElement('div');
+                sentenceBox.id = 'sentence-order-box';
+                sentenceBox.className = 'mb-4 p-4 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 min-h-[68px] flex flex-wrap items-center gap-2';
+                sentenceBox.innerHTML = '<span class="text-sm font-bold text-indigo-400">Ketuk kata-kata di bawah secara berurutan...</span>';
+
+                const poolBox = document.createElement('div');
+                poolBox.className = 'flex flex-wrap gap-2.5 justify-center';
+
+                (q.words || []).forEach((w, i) => {
+                    const btn = document.createElement('button');
+                    btn.id = `order-word-${i}`;
+                    btn.className = 'card-bounce px-4 py-2.5 rounded-2xl bg-white border-2 border-indigo-200 hover:border-indigo-400 font-display font-bold text-lg text-indigo-950 shadow-sm';
+                    btn.textContent = w;
+                    btn.onclick = () => toggleOrderWord(i, w);
+                    poolBox.appendChild(btn);
+                });
+
+                answerArea.appendChild(sentenceBox);
+                answerArea.appendChild(poolBox);
+            }
+        }
+
+        function toggleOrderWord(idx, word) {
+            if (isQuestionAnswered) return;
+            const existingPos = orderedWords.findIndex(item => item.idx === idx);
+            const poolBtn = document.getElementById(`order-word-${idx}`);
+
+            if (existingPos > -1) {
+                orderedWords.splice(existingPos, 1);
+                poolBtn.classList.remove('opacity-40', 'bg-slate-100');
+            } else {
+                orderedWords.push({ idx, word });
+                poolBtn.classList.add('opacity-40', 'bg-slate-100');
+            }
+
+            const box = document.getElementById('sentence-order-box');
+            box.innerHTML = '';
+            if (orderedWords.length === 0) {
+                box.innerHTML = '<span class="text-sm font-bold text-indigo-400">Ketuk kata-kata di bawah secara berurutan...</span>';
+            } else {
+                orderedWords.forEach(item => {
+                    const tag = document.createElement('button');
+                    tag.className = 'px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-display font-bold text-base shadow-sm';
+                    tag.textContent = item.word;
+                    tag.onclick = () => toggleOrderWord(item.idx, item.word);
+                    box.appendChild(tag);
+                });
+            }
+        }
+
+        function handleMultipleChoice(btnElement, selected, correct, hint) {
+            if (isQuestionAnswered) return;
+            isQuestionAnswered = true;
+
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                btnElement.className = 'option-btn text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-bold text-base sm:text-lg text-emerald-950 flex items-center gap-3 shadow-md';
+                showQuizFeedback(true, 'Hore! Jawaban Mikha Benar! 🎉', 'Mikha dapat +1 Bintang! Hebat sekali!');
+            } else {
+                btnElement.className = 'option-btn text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 font-bold text-base sm:text-lg text-rose-900 flex items-center gap-3';
+                allBtns.forEach(b => {
+                    if (b.textContent.includes(correct)) {
+                        b.classList.add('border-emerald-400', 'bg-emerald-50');
+                    }
+                });
+                showQuizFeedback(false, 'Hampir tepat! Yuk kita belajar bersama 💪', `Jawaban yang benar adalah "${correct}". ${hint || ''}`);
+            }
+        }
+
+        window.checkInteractiveAnswer = function() {
+            if (isQuestionAnswered) return;
+            const pack = getActivePack();
+            const q = pack.questions[currentQuestionIndex];
+
+            if (q.type === 'word_bank') {
+                if (!selectedWordBankValue) {
+                    showToast('👆', 'Pilih salah satu kotak kata dulu ya, Mikha!');
+                    return;
+                }
+                isQuestionAnswered = true;
+                if (selectedWordBankValue === q.answer) {
+                    showQuizFeedback(true, 'Keren Banget, Mikha! 🌟', `Pilihan "${selectedWordBankValue}" tepat sekali! +1 Bintang!`);
+                } else {
+                    showQuizFeedback(false, 'Belum tepat, tidak apa-apa ya! 😊', `Jawaban yang tepat adalah "${q.answer}". ${q.hint || ''}`);
+                }
+            } else if (q.type === 'word_order') {
+                if (orderedWords.length === 0) {
+                    showToast('👆', 'Susun kata-katanya dulu ya, Mikha!');
+                    return;
+                }
+                isQuestionAnswered = true;
+                const userSentence = orderedWords.map(o => o.word).join(' ');
+                if (userSentence === q.answer) {
+                    showQuizFeedback(true, 'Sempurna! Susunan Kalimatnya Benar! 🏆', `"${userSentence}" — Hebat sekali Mikha! +1 Bintang!`);
+                } else {
+                    showQuizFeedback(false, 'Yuk periksa urutannya lagi! 🧩', `Susunan yang benar: "${q.answer}". ${q.hint || ''}`);
+                }
+            }
+        };
+
+        function showQuizFeedback(isCorrect, title, message) {
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const msgEl = document.getElementById('feedback-message');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-amber-50', 'border-amber-300', 'text-amber-950');
+
+            if (isCorrect) {
+                box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                icon.textContent = '🌟';
+                starsEarned++;
+                document.getElementById('star-count').textContent = starsEarned;
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 55, spread: 65, origin: { y: 0.7 } });
+                }
+            } else {
+                box.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+                icon.textContent = '🤗';
+            }
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+        }
+
+        window.nextQuestion = async function() {
+            const pack = getActivePack();
+            if (currentQuestionIndex < pack.questions.length - 1) {
+                currentQuestionIndex++;
+                renderCurrentQuestion();
+            } else {
+                // Completed the task pack! Celebrate & log result for Parent Dashboard
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } });
+                }
+                playGentleBell();
+                showToast('🏆', `Yeay! Mikha menyelesaikan "${pack.title}"!`);
+                await logCompletedPackToCloud(pack);
+                currentQuestionIndex = 0;
+                renderCurrentQuestion();
+            }
+        };
+
+        async function logCompletedPackToCloud(pack) {
+            const record = {
+                packTitle: pack.title,
+                subject: pack.subject,
+                questionsCount: pack.questions.length,
+                stars: pack.questions.length,
+                completedAt: Date.now()
+            };
+            progressLogs.unshift(record);
+            renderParentProgressList();
+
+            if (db && currentUser) {
+                try {
+                    const progressCol = collection(db, 'artifacts', appId, 'public', 'data', 'mikha_progress');
+                    await addDoc(progressCol, record);
+                } catch (e) {
+                    console.warn('Could not save progress to cloud:', e);
+                }
+            }
+        }
+
+        // Web Speech API Read Aloud for Huawei Tablet
+        window.speakCurrentQuestion = function() {
+            if (!('speechSynthesis' in window)) {
+                showToast('🔊', 'Browser tablet ini belum mendukung suara otomatis.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const pack = getActivePack();
+            const q = pack.questions[currentQuestionIndex];
+            const utterance = new SpeechSynthesisUtterance(q.question.replace(/_____/g, 'blank'));
+            utterance.lang = pack.subject === 'PAI' || pack.subject === 'PLBJ' || pack.subject === 'Bahasa Indonesia' ? 'id-ID' : 'en-US';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        };
+
+        // ==========================================
+        // 5. GEMINI API HELPER & KAKAK AI BUDDY
+        // ==========================================
+        async function callGeminiAPI(promptText, systemInstructionText, jsonSchema = null) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: {
+                    parts: [{ text: systemInstructionText }]
+                }
+            };
+
+            if (jsonSchema) {
+                payload.generationConfig = {
+                    responseMimeType: "application/json",
+                    responseSchema: jsonSchema
+                };
+            }
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return text;
+                    throw new Error('Empty AI text');
+                } catch (err) {
+                    if (attempt === delays.length) throw err;
+                    await new Promise(res => setTimeout(res, delays[attempt]));
+                }
+            }
+        }
+
+        const AI_BUDDY_PROMPT = `
+            Kamu adalah "Kakak AI", teman belajar yang sangat ramah, hangat, sabar, dan penuh semangat untuk Mikha (anak usia 6 tahun, kelas 1 SD).
+            Aturan:
+            1. Gunakan Bahasa Indonesia yang lembut, hangat, dan mudah dipahami anak usia 6 tahun, dipadukan dengan kosakata Inggris sederhana jika pelajaran English/Math/Science.
+            2. JANGAN langsung memberikan jawaban akhir secara mentah. Berikan contoh sehari-hari dan petunjuk (hint) langkah demi langkah agar Mikha bisa menemukan jawabannya sendiri dengan bangga.
+            3. Gunakan emoji ceria secukupnya (🌟, 🦁, 🎨, 🍎, ✨) dan buat jawaban singkat (2-3 paragraf pendek) agar nyaman dibaca di tablet Huawei.
+        `;
+
+        window.handleChatSubmit = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            await sendToKakakAI(text);
+        };
+
+        window.sendQuickPrompt = async function(text) {
+            await sendToKakakAI(text);
+        };
+
+        window.askAIForCurrentQuestion = async function() {
+            const pack = getActivePack();
+            const q = pack.questions[currentQuestionIndex];
+            const prompt = `Kakak AI, tolong bantu jelaskan soal ini untuk Mikha dengan cara yang seru dan beri hint pelan-pelan ya!\nPelajaran: ${pack.subject} (${q.topic || ''})\nSoal: "${q.question}"\nKonteks: ${q.visualCaption || ''}`;
+            await sendToKakakAI(prompt, 'Tolong beri petunjuk untuk soal ini ya Kakak AI! 🤔💡');
+        };
+
+        async function sendToKakakAI(promptForAPI, displayOverride = null) {
+            appendChatBubble('user', displayOverride || promptForAPI);
+            const typingId = appendTypingBubble();
+
+            const pack = getActivePack();
+            const q = pack.questions[currentQuestionIndex];
+            const fullPrompt = `[Soal aktif di tablet Mikha]\nPelajaran: ${pack.subject}\nSoal: ${q.question}\nKeterangan: ${q.visualCaption || ''}\n\n[Permintaan]\n${promptForAPI}`;
+
+            try {
+                const reply = await callGeminiAPI(fullPrompt, AI_BUDDY_PROMPT);
+                document.getElementById(typingId)?.remove();
+                appendChatBubble('ai', reply);
+            } catch (e) {
+                document.getElementById(typingId)?.remove();
+                appendChatBubble('ai', `Kakak AI bantu kasih petunjuk ya Mikha! 😊 Untuk soal "${q.question}", coba ingat ini: ${q.hint || 'Baca soalnya pelan-pelan dan perhatikan gambar emojinya ya!'}`);
+            }
+        }
+
+        function appendChatBubble(sender, text) {
+            const feed = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            if (sender === 'user') {
+                div.className = 'flex items-start justify-end gap-2.5';
+                div.innerHTML = `
+                    <div class="bg-purple-600 text-white rounded-2xl rounded-tr-none p-3.5 shadow-sm text-sm sm:text-base font-semibold max-w-[85%]">
+                        ${escapeHTML(text)}
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-lg shrink-0">🦁</div>
+                `;
+            } else {
+                const formatted = escapeHTML(text)
+                    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-purple-900 font-extrabold">$1</strong>')
+                    .replace(/\n/g, '<br>');
+                div.className = 'flex items-start gap-2.5';
+                div.innerHTML = `
+                    <div class="w-9 h-9 rounded-full bg-purple-100 border-2 border-purple-300 flex items-center justify-center text-lg shrink-0">🤖</div>
+                    <div class="bg-white border-2 border-purple-100 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-sm sm:text-base text-slate-700 leading-relaxed max-w-[88%]">
+                        ${formatted}
+                    </div>
+                `;
+            }
+            feed.appendChild(div);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function appendTypingBubble() {
+            const feed = document.getElementById('chat-messages');
+            const id = 'typing-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-start gap-2.5';
+            div.innerHTML = `
+                <div class="w-9 h-9 rounded-full bg-purple-100 border-2 border-purple-300 flex items-center justify-center text-lg shrink-0">🤖</div>
+                <div class="bg-white border-2 border-purple-100 rounded-2xl rounded-tl-none px-4 py-3 shadow-sm text-xs font-bold text-purple-600">
+                    Kakak AI sedang mengetik petunjuk... ✨
+                </div>
+            `;
+            feed.appendChild(div);
+            feed.scrollTop = feed.scrollHeight;
+            return id;
+        }
+
+        window.clearChatHistory = function() {
+            document.getElementById('chat-messages').innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-purple-100 border-2 border-purple-300 flex items-center justify-center text-lg shrink-0">🤖</div>
+                    <div class="bg-white border-2 border-purple-100 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-sm text-slate-700">
+                        Obrolan baru dimulai! Yuk Mikha tanya apa saja ke Kakak AI 😊🌟
+                    </div>
+                </div>
+            `;
+        };
+
+        // ==========================================
+        // 6. PARENT DASHBOARD & PIN SECURITY
+        // ==========================================
+        window.toggleParentModeRequest = function() {
+            if (isParentModeOpen) {
+                isParentModeOpen = false;
+                document.getElementById('parent-mode-view').classList.add('hidden');
+                document.getElementById('mikha-mode-view').classList.remove('hidden');
+                document.getElementById('btn-parent-mode-label').textContent = 'Mode Orang Tua';
+            } else {
+                document.getElementById('pin-input').value = '';
+                document.getElementById('pin-error').classList.add('hidden');
+                document.getElementById('pin-modal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('pin-input').focus(), 100);
+            }
+        };
+
+        window.closePinModal = function() {
+            document.getElementById('pin-modal').classList.add('hidden');
+        };
+
+        window.verifyParentPin = function() {
+            const entered = document.getElementById('pin-input').value.trim();
+            if (entered === parentPin) {
+                closePinModal();
+                isParentModeOpen = true;
+                document.getElementById('mikha-mode-view').classList.add('hidden');
+                document.getElementById('parent-mode-view').classList.remove('hidden');
+                document.getElementById('btn-parent-mode-label').textContent = 'Kembali ke Layar Mikha';
+                renderParentProgressList();
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+            }
+        };
+
+        window.saveParentPin = async function() {
+            const newPin = document.getElementById('setting-new-pin').value.trim();
+            if (!/^\d{4}$/.test(newPin)) {
+                showToast('⚠️', 'PIN harus 4 digit angka ya Mama/Papa!');
+                return;
+            }
+            parentPin = newPin;
+            document.getElementById('setting-new-pin').value = '';
+            showToast('🔐', 'PIN Mode Orang Tua berhasil diperbarui!');
+
+            if (db && currentUser) {
+                try {
+                    const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'mikha_settings', 'config');
+                    await setDoc(settingsDoc, { parentPin: newPin }, { merge: true });
+                } catch (e) {}
+            }
+        };
+
+        window.switchParentTab = function(tabName) {
+            ['create', 'progress', 'huawei'].forEach(t => {
+                document.getElementById(`parent-panel-${t}`).classList.toggle('hidden', t !== tabName);
+                const btn = document.getElementById(`ptab-${t}`);
+                if (t === tabName) {
+                    btn.className = 'parent-tab-btn bg-amber-400 text-slate-950 font-display font-bold text-sm px-4 py-2.5 rounded-2xl transition';
+                } else {
+                    btn.className = 'parent-tab-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-display font-bold text-sm px-4 py-2.5 rounded-2xl transition';
+                }
+            });
+        };
+
+        window.switchAddQMethod = function(method) {
+            ['ai', 'manual', 'template'].forEach(m => {
+                document.getElementById(`qmethod-panel-${m}`).classList.toggle('hidden', m !== method);
+                const btn = document.getElementById(`qmethod-btn-${m}`);
+                if (m === method) {
+                    btn.className = 'qmethod-btn bg-purple-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl';
+                } else {
+                    btn.className = 'qmethod-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl';
+                }
+            });
+        };
+
+        window.toggleManualQTypeFields = function() {
+            const type = document.getElementById('manual-q-type').value;
+            document.getElementById('manual-options-wrapper').classList.toggle('hidden', type === 'word_order');
+            document.getElementById('manual-sentence-wrapper').classList.toggle('hidden', type !== 'word_order');
+        };
+
+        // Parent Method A: AI Convert Raw Worksheet Text into Structured Questions
+        window.parentGenerateQuestionsWithAI = async function() {
+            const rawText = document.getElementById('ai-raw-material').value.trim();
+            const subject = document.getElementById('new-task-subject').value;
+            const count = parseInt(document.getElementById('ai-question-count').value, 10) || 3;
+
+            if (!rawText) {
+                showToast('✍️', 'Tempel atau tulis dulu materi pelajaran Mikha ya Mama!');
+                return;
+            }
+
+            const btn = document.getElementById('btn-parent-ai-gen');
+            const origHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳ AI Menyusun Soal...</span>';
+
+            const schema = {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        topic: { type: "STRING" },
+                        emoji: { type: "STRING" },
+                        visualCaption: { type: "STRING" },
+                        question: { type: "STRING" },
+                        options: { type: "ARRAY", items: { type: "STRING" } },
+                        answer: { type: "STRING" },
+                        hint: { type: "STRING" }
+                    },
+                    required: ["topic", "emoji", "visualCaption", "question", "options", "answer", "hint"]
+                }
+            };
+
+            const prompt = `
+                Buatkan ${count} soal latihan pilihan ganda (4 opsi) untuk anak kelas 1 SD (usia 6 tahun) bernama Mikha berdasarkan materi berikut:
+                Mata Pelajaran: ${subject}
+                Materi dari Orang Tua: "${rawText}"
+                Gunakan bahasa yang jelas, ramah anak, dan pastikan 'answer' sama persis dengan salah satu isi 'options'.
+            `;
+
+            try {
+                const rawJson = await callGeminiAPI(prompt, "Kamu adalah asisten pembuat soal kelas 1 SD yang ramah anak.", schema);
+                const generated = JSON.parse(rawJson);
+                if (Array.isArray(generated)) {
+                    generated.forEach(item => {
+                        draftQuestions.push({
+                            type: 'multiple_choice',
+                            topic: item.topic || subject,
+                            emoji: item.emoji || '🌟',
+                            visualCaption: item.visualCaption || '',
+                            question: item.question,
+                            options: item.options.slice(0, 4),
+                            answer: item.answer,
+                            hint: item.hint
+                        });
+                    });
+                    renderDraftQuestions();
+                    showToast('✨', `${generated.length} soal berhasil dibuat & ditambahkan ke paket!`);
+                }
+            } catch (err) {
+                showToast('⚠️', 'Gagal terhubung ke AI. Coba lagi atau pakai Template Kelas 1!');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHTML;
+            }
+        };
+
+        // Parent Method B: Manual Question Entry
+        window.addManualQuestionToDraft = function() {
+            const type = document.getElementById('manual-q-type').value;
+            const emoji = document.getElementById('manual-q-emoji').value.trim() || '🌟';
+            const topic = document.getElementById('manual-q-topic').value.trim() || 'Latihan';
+            const question = document.getElementById('manual-q-text').value.trim();
+            const hint = document.getElementById('manual-q-hint').value.trim() || 'Perhatikan soalnya pelan-pelan ya Mikha!';
+
+            if (!question) {
+                showToast('⚠️', 'Tulis pertanyaannya terlebih dahulu ya!');
+                return;
+            }
+
+            if (type === 'word_order') {
+                const sentence = document.getElementById('manual-full-sentence').value.trim();
+                if (!sentence) {
+                    showToast('⚠️', 'Tulis kalimat utuh yang benar!');
+                    return;
+                }
+                const words = sentence.split(/\s+/).sort(() => Math.random() - 0.5);
+                draftQuestions.push({
+                    type: 'word_order',
+                    topic,
+                    emoji,
+                    visualCaption: 'Susun kata menjadi kalimat yang tepat',
+                    question,
+                    words,
+                    answer: sentence,
+                    hint
+                });
+            } else {
+                const opts = [
+                    document.getElementById('manual-opt-0').value.trim(),
+                    document.getElementById('manual-opt-1').value.trim(),
+                    document.getElementById('manual-opt-2').value.trim(),
+                    document.getElementById('manual-opt-3').value.trim()
+                ].filter(Boolean);
+
+                if (opts.length < 2) {
+                    showToast('⚠️', 'Isi minimal 2 pilihan jawaban (Opsi A & B)!');
+                    return;
+                }
+                const correctAns = opts[0];
+                const shuffled = [...opts].sort(() => Math.random() - 0.5);
+
+                if (type === 'word_bank') {
+                    draftQuestions.push({
+                        type: 'word_bank',
+                        topic,
+                        emoji,
+                        visualCaption: 'Pilih kata yang tepat untuk melengkapi kalimat',
+                        question,
+                        wordBank: shuffled,
+                        answer: correctAns,
+                        hint
+                    });
+                } else {
+                    draftQuestions.push({
+                        type: 'multiple_choice',
+                        topic,
+                        emoji,
+                        visualCaption: '',
+                        question,
+                        options: shuffled,
+                        answer: correctAns,
+                        hint
+                    });
+                }
+            }
+
+            document.getElementById('manual-q-text').value = '';
+            renderDraftQuestions();
+            showToast('✅', 'Soal berhasil ditambahkan ke paket!');
+        };
+
+        // Parent Method C: Load Template
+        window.loadTemplateIntoDraft = function(templateKey) {
+            const items = PARENT_TEMPLATES[templateKey] || [];
+            draftQuestions = [...draftQuestions, ...items];
+            renderDraftQuestions();
+            showToast('📚', `${items.length} soal template ditambahkan!`);
+        };
+
+        window.removeDraftQuestion = function(idx) {
+            draftQuestions.splice(idx, 1);
+            renderDraftQuestions();
+        };
+
+        window.clearDraftQuestions = function() {
+            draftQuestions = [];
+            renderDraftQuestions();
+        };
+
+        function renderDraftQuestions() {
+            document.getElementById('draft-q-count').textContent = draftQuestions.length;
+            const container = document.getElementById('draft-questions-list');
+
+            if (draftQuestions.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 text-slate-400 text-sm font-bold">
+                        Belum ada soal di paket ini.<br>Gunakan AI Auto-Convert atau Template di sebelah kiri!
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            draftQuestions.forEach((q, idx) => {
+                const div = document.createElement('div');
+                div.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2';
+                div.innerHTML = `
+                    <div>
+                        <div class="text-[11px] font-extrabold text-purple-700">${idx + 1}. ${q.emoji || '🌟'} ${q.topic || 'Soal'}</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${escapeHTML(q.question)}</div>
+                        <div class="text-[11px] font-bold text-emerald-700 mt-1">Jawaban: ${escapeHTML(q.answer)}</div>
+                    </div>
+                    <button onclick="removeDraftQuestion(${idx})" class="text-rose-500 hover:bg-rose-100 p-1.5 rounded-xl text-xs font-bold">✕</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ==========================================
+        // 7. PUBLISH TASK PACK TO CLOUD + NOTIFY MIKHA
+        // ==========================================
+        window.publishTaskPackToMikha = async function() {
+            if (draftQuestions.length === 0) {
+                showToast('⚠️', 'Tambahkan minimal 1 soal ke paket sebelum mengirim ke Mikha!');
+                return;
+            }
+
+            const subject = document.getElementById('new-task-subject').value;
+            const title = document.getElementById('new-task-title').value.trim() || `Latihan ${subject} dari Mama`;
+            const note = document.getElementById('new-task-note').value.trim() || 'Semangat belajar sore ini ya Mikha sayang! 🌟';
+
+            const btn = document.getElementById('btn-publish-task');
+            btn.disabled = true;
+
+            const newPackPayload = {
+                title,
+                subject,
+                note,
+                createdAt: Date.now(),
+                questionsJson: JSON.stringify(draftQuestions)
+            };
+
+            try {
+                if (db && currentUser) {
+                    const tasksCol = collection(db, 'artifacts', appId, 'public', 'data', 'mikha_tasks');
+                    await addDoc(tasksCol, newPackPayload);
+                } else {
+                    // Fallback local update
+                    const localPack = {
+                        id: 'local-' + Date.now(),
+                        title,
+                        subject,
+                        note,
+                        createdAt: Date.now(),
+                        questions: [...draftQuestions]
+                    };
+                    allTaskPacks = [localPack, ...allTaskPacks];
+                    activePackId = localPack.id;
+                    triggerNewTaskNotification(localPack, true);
+                    renderTaskPackCards();
+                    renderCurrentQuestion();
+                }
+
+                draftQuestions = [];
+                document.getElementById('new-task-title').value = '';
+                renderDraftQuestions();
+                playGentleBell();
+                showToast('🚀', `Tugas "${title}" terkirim ke Tablet Mikha dengan notifikasi!`);
+            } catch (err) {
+                showToast('⚠️', 'Terjadi kendala saat mengirim ke Cloud. Coba lagi ya!');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        // Optional WhatsApp / Telegram Alert Link for Huawei HarmonyOS Lockscreen Notification
+        window.shareTaskViaWhatsAppOrTelegram = function() {
+            const subject = document.getElementById('new-task-subject').value;
+            const title = document.getElementById('new-task-title').value.trim() || `Latihan ${subject}`;
+            const note = document.getElementById('new-task-note').value.trim();
+            const appUrl = window.location.href;
+            const message = encodeURIComponent(`Halo Mikha sayang! 🦁🌟\nMama baru saja kirim tugas baru di Teman Belajar Mikha:\n\n📚 *${subject} - ${title}*\n💬 "${note}"\n\nAyo buka di tablet Huawei kamu ya: ${appUrl}`);
+            window.open(`https://wa.me/?text=${message}`, '_blank');
+        };
+
+        function renderParentProgressList() {
+            document.getElementById('parent-total-stars').textContent = starsEarned;
+            const container = document.getElementById('progress-history-list');
+            if (!progressLogs || progressLogs.length === 0) return;
+
+            container.innerHTML = '';
+            progressLogs.forEach(log => {
+                const timeStr = new Date(log.completedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                const div = document.createElement('div');
+                div.className = 'p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-3';
+                div.innerHTML = `
+                    <div>
+                        <span class="text-xs font-extrabold uppercase text-emerald-700">${log.subject} • Pukul ${timeStr}</span>
+                        <div class="font-display font-bold text-base text-slate-900">${escapeHTML(log.packTitle)}</div>
+                    </div>
+                    <div class="bg-white px-3.5 py-1.5 rounded-xl border border-amber-300 font-display font-bold text-amber-600">
+                        +${log.stars} ⭐
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ==========================================
+        // 8. UTILITIES & STARTUP
+        // ==========================================
+        window.showToast = function(emoji, text) {
+            const toast = document.getElementById('toast-banner');
+            document.getElementById('toast-emoji').textContent = emoji;
+            document.getElementById('toast-text').textContent = text;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3400);
+        };
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        window.onload = () => {
+            initCloudSync();
+            setInterval(() => {
+                studySeconds++;
+                const mins = String(Math.floor(studySeconds / 60)).padStart(2, '0');
+                const secs = String(studySeconds % 60).padStart(2, '0');
+                document.getElementById('study-timer').textContent = `${mins}:${secs}`;
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
